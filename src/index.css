@@ -228,6 +228,20 @@ input[type="range"] {
 .clients-track { animation: clients-scroll 45s linear infinite; }
 .clients-marquee:hover .clients-track { animation-play-state: paused; }
 .clients-marquee { mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent); }
+/* Bloques que entran al hacer scroll (los marca landing.jsx solo si hay JS y no se pidió menos movimiento) */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
 @keyframes clients-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .clients-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }

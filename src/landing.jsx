@@ -18,6 +18,8 @@ import {
 } from "./siteData.js";
 
 const EASE_OUT = [0.22, 1, 0.36, 1];
+// Si se mostró la entrada con el logo (index.html), el hero espera a que se abra la cortina
+const INTRO_DELAY = typeof window !== "undefined" && window.__apocIntro ? 0.85 : 0;
 
 /* ========================================================================== */
 /* Piezas base                                                                 */
@@ -210,7 +212,7 @@ function HeroSystem() {
       : {
           initial: { opacity: 0, y },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.55, delay, ease: EASE_OUT },
+          transition: { duration: 0.55, delay: INTRO_DELAY + delay, ease: EASE_OUT },
         };
 
   return (
@@ -232,7 +234,7 @@ function HeroSystem() {
         <motion.div
           initial={reduce ? false : { scaleY: 0 }}
           animate={{ scaleY: 1 }}
-          transition={{ duration: 0.4, delay: 0.55, ease: EASE_OUT }}
+          transition={{ duration: 0.4, delay: INTRO_DELAY + 0.55, ease: EASE_OUT }}
           className="ml-[22%] h-9 w-px origin-top bg-[repeating-linear-gradient(180deg,#9dbba2_0_4px,transparent_4px_8px)]"
         />
 
@@ -312,7 +314,7 @@ function HeroSystem() {
                       key={index}
                       initial={reduce ? false : { scaleY: 0 }}
                       animate={{ scaleY: 1 }}
-                      transition={{ duration: 0.5, delay: 1.6 + index * 0.05, ease: EASE_OUT }}
+                      transition={{ duration: 0.5, delay: INTRO_DELAY + 1.6 + index * 0.05, ease: EASE_OUT }}
                       style={{ height: `${height}%` }}
                       className={`flex-1 origin-bottom rounded-[3px] ${
                         index === heroBars.length - 2 ? "bg-verde-300" : "bg-verde"
@@ -419,6 +421,25 @@ export default function Landing({ onStart }) {
     automatablePercent: 60,
   });
 
+  // Cada bloque de las secciones entra de a poco cuando aparece en pantalla (una sola vez).
+  // Se activa recién con JavaScript: sin JS o con "reducir movimiento" todo se ve normal desde el principio.
+  useEffect(() => {
+    if (reduce || typeof IntersectionObserver === "undefined") return undefined;
+    const blocks = [...document.querySelectorAll("main > section:not(#inicio) > div, main > section:not(#inicio) > header")];
+    const below = blocks.filter((el) => el.getBoundingClientRect().top > window.innerHeight * 0.9);
+    below.forEach((el) => el.classList.add("reveal"));
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("is-in");
+        io.unobserve(e.target);
+      }),
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    below.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [reduce]);
+
   // Cupos libres del mes para nuevos proyectos, en vivo desde Preparación de proyectos del ERP
   useEffect(() => {
     if (!urgencyConfig.endpoint) return;
@@ -478,7 +499,7 @@ export default function Landing({ onStart }) {
       : {
           initial: { opacity: 0, y: 14 },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.6, delay, ease: EASE_OUT },
+          transition: { duration: 0.6, delay: INTRO_DELAY + delay, ease: EASE_OUT },
         };
 
   const calculatorInputClass =
