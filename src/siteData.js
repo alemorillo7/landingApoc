@@ -301,6 +301,15 @@ export const team = [
     detail:
       "Acompaña la organización interna, el seguimiento operativo y la coordinación administrativa para que cada proyecto avance con orden y continuidad.",
   },
+  {
+    name: "Lucila",
+    initials: "LA",
+    // Falta la foto: cuando esté, guardarla en public/lucila-arce.webp y agregar image: "/lucila-arce.webp"
+    fullName: "Lucila Arce",
+    role: "Contadora",
+    detail:
+      "Lleva la contabilidad, los impuestos y la facturación de APOC, y cuida que los números de la empresa estén siempre en orden.",
+  },
 ];
 
 export const expertise = [
