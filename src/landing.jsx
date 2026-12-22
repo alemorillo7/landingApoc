@@ -16,10 +16,9 @@ import {
   urgencyConfig,
   videoTestimonial,
 } from "./siteData.js";
-
-const EASE_OUT = [0.22, 1, 0.36, 1];
-// Si se mostró la entrada con el logo (index.html), el hero espera a que se abra la cortina
-const INTRO_DELAY = typeof window !== "undefined" && window.__apocIntro ? 0.85 : 0;
+import { EASE_OUT, INTRO_DELAY } from "./motion.js";
+import HeroSystem from "./stage/HeroSystem.jsx";
+import SystemStage from "./stage/SystemStage.jsx";
 
 /* ========================================================================== */
 /* Piezas base                                                                 */
@@ -184,170 +183,6 @@ function SocialIcon({ label }) {
 }
 
 /* ========================================================================== */
-/* Hero: de la idea al sistema                                                 */
-/* ========================================================================== */
-
-const heroModules = [
-  { name: "Stock", fromIdea: true },
-  { name: "Ventas por vendedor", fromIdea: true },
-  { name: "Presupuestos", fromIdea: true },
-  { name: "Clientes", fromIdea: false },
-  { name: "Finanzas", fromIdea: false },
-  { name: "Reportes", fromIdea: false },
-];
-
-const heroBars = [38, 52, 45, 70, 62, 84, 76];
-
-function Highlight({ children }) {
-  return (
-    <span className="bg-[linear-gradient(transparent_58%,rgba(157,187,162,0.75)_58%)] px-0.5">{children}</span>
-  );
-}
-
-function HeroSystem() {
-  const reduce = useReducedMotion();
-  const enter = (delay, y = 12) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.55, delay: INTRO_DELAY + delay, ease: EASE_OUT },
-        };
-
-  return (
-    <figure className="relative mx-auto w-full max-w-[580px] lg:max-w-none">
-      <div aria-hidden="true">
-        {/* La idea, como llega */}
-        <motion.div
-          {...enter(0.2)}
-          className="note-paper relative z-10 w-[92%] -rotate-[1.4deg] rounded-md px-5 pb-4 pt-3.5 text-tinta shadow-[0_22px_44px_-20px_rgba(0,0,0,0.75)] sm:w-[80%]"
-        >
-          <p className="text-[13px] font-medium text-gris">La idea</p>
-          <p className="mt-1 text-[16px] font-medium leading-[28px] sm:text-[17px]">
-            “Necesito <Highlight>controlar el stock</Highlight>, que <Highlight>cada vendedor cargue sus ventas</Highlight> y
-            dejar de hacer <Highlight>presupuestos en papel</Highlight>.”
-          </p>
-        </motion.div>
-
-        {/* Conector */}
-        <motion.div
-          initial={reduce ? false : { scaleY: 0 }}
-          animate={{ scaleY: 1 }}
-          transition={{ duration: 0.4, delay: INTRO_DELAY + 0.55, ease: EASE_OUT }}
-          className="ml-[22%] h-9 w-px origin-top bg-[repeating-linear-gradient(180deg,#9dbba2_0_4px,transparent_4px_8px)]"
-        />
-
-        {/* El sistema */}
-        <motion.div
-          {...enter(0.7, 16)}
-          className="overflow-hidden rounded-xl border border-white/10 bg-grafito-800 shadow-[0_40px_80px_-32px_rgba(0,0,0,0.85)]"
-        >
-          <div className="flex items-center justify-between border-b border-white/8 px-4 py-3">
-            <div className="flex items-center gap-2.5">
-              <span className="font-display flex h-6 w-6 items-center justify-center rounded-[5px] bg-verde text-[12px] text-white">
-                A
-              </span>
-              <span className="text-[13px] font-semibold text-white">Sistema de gestión</span>
-            </div>
-            <span className="flex items-center gap-1.5 text-[12px] text-gris-claro">
-              <span className="h-1.5 w-1.5 rounded-full bg-verde-300" />
-              En línea
-            </span>
-          </div>
-
-          <div className="grid sm:grid-cols-[158px_1fr]">
-            <ul className="hidden border-r border-white/8 p-2.5 sm:block">
-              {heroModules.map((module, index) => (
-                <motion.li
-                  key={module.name}
-                  {...enter(0.95 + index * 0.08, 4)}
-                  className={`flex items-center justify-between rounded-md px-2.5 py-2 text-[12.5px] ${
-                    module.fromIdea ? "bg-white/[0.06] font-semibold text-white" : "text-gris-claro"
-                  }`}
-                >
-                  {module.name}
-                  {module.fromIdea && <span className="h-1.5 w-1.5 rounded-full bg-verde-300" />}
-                </motion.li>
-              ))}
-            </ul>
-
-            <div className="p-3.5 sm:p-4">
-              <div className="flex flex-wrap gap-1.5 sm:hidden">
-                {heroModules.slice(0, 4).map((module) => (
-                  <span
-                    key={module.name}
-                    className={`rounded-md px-2 py-1 text-[11.5px] ${
-                      module.fromIdea ? "bg-white/[0.07] font-semibold text-white" : "text-gris-claro"
-                    }`}
-                  >
-                    {module.name}
-                  </span>
-                ))}
-              </div>
-
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-0 sm:grid-cols-3">
-                {[
-                  { label: "Stock valorizado", value: "USD 48.320" },
-                  { label: "Ventas del mes", value: "312" },
-                  { label: "Presupuestos hoy", value: "14" },
-                ].map((kpi, index) => (
-                  <motion.div
-                    key={kpi.label}
-                    {...enter(1.25 + index * 0.08, 6)}
-                    className={`rounded-lg border border-white/8 bg-white/[0.03] px-3 py-2.5 ${index === 2 ? "hidden sm:block" : ""}`}
-                  >
-                    <p className="text-[11px] text-gris-claro">{kpi.label}</p>
-                    <p className="tabular mt-1 text-[15px] font-semibold text-white">{kpi.value}</p>
-                  </motion.div>
-                ))}
-              </div>
-
-              <motion.div {...enter(1.5, 6)} className="mt-2 rounded-lg border border-white/8 bg-white/[0.03] p-3">
-                <div className="flex items-center justify-between">
-                  <p className="text-[11px] text-gris-claro">Ventas por semana</p>
-                  <p className="tabular text-[11px] font-semibold text-verde-300">+18%</p>
-                </div>
-                <div className="mt-3 flex h-16 items-end gap-1.5">
-                  {heroBars.map((height, index) => (
-                    <motion.span
-                      key={index}
-                      initial={reduce ? false : { scaleY: 0 }}
-                      animate={{ scaleY: 1 }}
-                      transition={{ duration: 0.5, delay: INTRO_DELAY + 1.6 + index * 0.05, ease: EASE_OUT }}
-                      style={{ height: `${height}%` }}
-                      className={`flex-1 origin-bottom rounded-[3px] ${
-                        index === heroBars.length - 2 ? "bg-verde-300" : "bg-verde"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </motion.div>
-
-              <motion.ul {...enter(1.7, 6)} className="mt-2 hidden divide-y divide-white/6 text-[12px] sm:block">
-                {[
-                  ["M. Gómez", "Kit de embrague", "USD 186"],
-                  ["L. Pereyra", "Juego de pastillas", "USD 74"],
-                ].map(([seller, item, total]) => (
-                  <li key={seller} className="flex items-center justify-between gap-3 py-2">
-                    <span className="text-white">{seller}</span>
-                    <span className="flex-1 truncate text-gris-claro">{item}</span>
-                    <span className="tabular text-white">{total}</span>
-                  </li>
-                ))}
-              </motion.ul>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-      <figcaption className="mt-3 text-right text-[12px] text-gris-claro/80">
-        Ilustración: una idea convertida en un sistema a medida.
-      </figcaption>
-    </figure>
-  );
-}
-
-/* ========================================================================== */
 /* Landing                                                                     */
 /* ========================================================================== */
 
@@ -393,7 +228,15 @@ function ClientsBand() {
   return (
     <section aria-labelledby="clientes-title" className="border-y border-white/5 bg-grafito-900 py-10 md:py-12">
       <div className="mx-auto max-w-7xl px-4 md:px-10">
-        <h2 id="clientes-title" className="text-[14px] text-gris-claro">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-6 border-b border-white/10 pb-8 sm:grid-cols-4">
+          {heroStats.map((stat) => (
+            <div key={stat.label} className="flex flex-col-reverse">
+              <dt className="mt-1 text-[14px] text-gris-claro">{stat.label}</dt>
+              <dd className="font-display tabular text-[2rem] leading-none text-white">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <h2 id="clientes-title" className="mt-8 text-[14px] text-gris-claro">
           Empresas que ya trabajan con sistemas de APOC
         </h2>
       </div>
@@ -455,10 +298,11 @@ export default function Landing({ onStart }) {
       });
   }, []);
 
-  // Banner sticky que aparece cuando el usuario scrollea hacia abajo
+  // Banner sticky: aparece recién cuando termina la escena del hero, para no taparla
   useEffect(() => {
     const handleScroll = () => {
-      setShowUrgencyBanner(window.scrollY > 340);
+      const hero = document.getElementById("inicio");
+      setShowUrgencyBanner(window.scrollY > (hero?.offsetHeight ?? 0) - window.innerHeight * 0.6);
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
@@ -626,60 +470,37 @@ export default function Landing({ onStart }) {
         {/* ========================================================================= */}
         {/* 2. HERO                                                                   */}
         {/* ========================================================================= */}
-        <section id="inicio" className="relative overflow-hidden bg-grafito px-4 pb-16 pt-28 md:px-10 md:pb-24 md:pt-36">
-          <div className="blueprint pointer-events-none absolute inset-0" aria-hidden="true" />
-          <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-            <div>
-              <motion.p {...heroEnter(0)} className="flex items-center gap-2.5 text-sm font-medium text-verde-300">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-verde-300 opacity-60 motion-safe:animate-ping" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-verde-300" />
-                </span>
-                {urgencySlots == null
-                  ? "Diagnóstico gratuito de 30 minutos"
-                  : urgencySlots === 0
-                    ? `Cupos de ${monthName(cuposMonth)} completos · reservá para ${monthName(cuposMonth, 1)}`
-                    : `${urgencySlots === 1 ? "Queda 1 cupo" : `Quedan ${urgencySlots} cupos`} para nuevos proyectos en ${monthName(cuposMonth)}`}
-              </motion.p>
+        <SystemStage fallback={<HeroSystem />}>
+          <motion.p {...heroEnter(0)} className="flex items-center gap-2.5 text-sm font-medium text-verde-300">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-verde-300" aria-hidden="true" />
+            {urgencySlots == null
+              ? "Diagnóstico gratuito de 30 minutos"
+              : urgencySlots === 0
+                ? `Cupos de ${monthName(cuposMonth)} completos · reservá para ${monthName(cuposMonth, 1)}`
+                : `${urgencySlots === 1 ? "Queda 1 cupo" : `Quedan ${urgencySlots} cupos`} para nuevos proyectos en ${monthName(cuposMonth)}`}
+          </motion.p>
 
-              <motion.h1
-                {...heroEnter(0.06)}
-                className="font-display mt-6 text-[2.55rem] leading-[1.02] text-white min-[400px]:text-[2.9rem] md:text-[3.9rem] xl:text-[4.5rem]"
-              >
-                Lo que tenés en la cabeza, lo ponemos en un sistema.
-              </motion.h1>
+          <motion.h1
+            {...heroEnter(0.06)}
+            className="font-display mt-5 text-[clamp(2.35rem,1.4rem+3.4vw,4.4rem)] leading-[1.02] text-white"
+          >
+            Lo que tenés en la cabeza, lo ponemos en un sistema.
+          </motion.h1>
 
-              <motion.p {...heroEnter(0.12)} className="mt-6 max-w-xl text-[17px] leading-[1.65] text-gris-claro md:text-lg">
-                Somos una software factory. Desarrollamos ERP, CRM y automatizaciones a medida para empresas que buscan
-                optimizar su operación y contar con un socio tecnológico dedicado.
-              </motion.p>
+          <motion.p {...heroEnter(0.12)} className="mt-5 max-w-[34rem] text-[16px] leading-[1.6] text-gris-claro md:text-[17px]">
+            Somos una software factory. Desarrollamos ERP, CRM y automatizaciones a medida para empresas que buscan
+            optimizar su operación y contar con un socio tecnológico dedicado.
+          </motion.p>
 
-              <motion.div {...heroEnter(0.18)} className="mt-9 flex flex-col gap-3 sm:flex-row">
-                <PrimaryButton onClick={onStart} className="w-full px-8 sm:w-auto">
-                  Agendá tu llamada gratis
-                </PrimaryButton>
-                <SecondaryButton href="#casos-exito" className="w-full sm:w-auto">
-                  Ver casos y testimonios
-                </SecondaryButton>
-              </motion.div>
-
-              {/* Métricas rápidas de impacto */}
-              <motion.dl
-                {...heroEnter(0.24)}
-                className="mt-12 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-white/10 pt-7 sm:grid-cols-4"
-              >
-                {heroStats.map((stat) => (
-                  <div key={stat.label} className="flex flex-col-reverse">
-                    <dt className="mt-1 text-[13.5px] text-gris-claro">{stat.label}</dt>
-                    <dd className="font-display tabular text-[1.85rem] leading-none text-white">{stat.value}</dd>
-                  </div>
-                ))}
-              </motion.dl>
-            </div>
-
-            <HeroSystem />
-          </div>
-        </section>
+          <motion.div {...heroEnter(0.18)} className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <PrimaryButton onClick={onStart} className="w-full px-8 sm:w-auto">
+              Agendá tu llamada gratis
+            </PrimaryButton>
+            <SecondaryButton href="#casos-exito" className="max-sm:hidden">
+              Ver casos y testimonios
+            </SecondaryButton>
+          </motion.div>
+        </SystemStage>
 
         {/* Clientes: franja de logos */}
         <ClientsBand />
